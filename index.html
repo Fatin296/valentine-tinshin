@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; 
+        }
+        .font-handwriting {
+            font-family: 'Pacifico', cursive;
+        }
+
+        /* Floating Hearts Animation */
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+        }
+        .heart {
+            position: absolute;
+            bottom: -10vh;
+            color: #ff4d6d;
+            font-size: 2rem;
+            animation: float 6s linear infinite;
+            z-index: 0;
+        }
+
+        /* Sparkle Animation */
+        @keyframes sparkle {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            100% { transform: scale(1) rotate(180deg); opacity: 0; }
+        }
+        .sparkle {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: gold;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: sparkle 1s ease-out forwards;
+            z-index: 100;
+        }
+
+        /* Heartbeat Animation for Yes Button */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 1.5s infinite;
+        }
+
+        /* Intense Water Splash Animation */
+        @keyframes splash-expand {
+            0% { transform: scale(0); opacity: 0.9; }
+            40% { opacity: 0.8; }
+            100% { transform: scale(5); opacity: 0; }
+        }
+        .splash-drop {
+            position: absolute;
+            /* Realistic Water Gradient */
+            background: radial-gradient(circle, rgba(200, 240, 255, 0.9) 0%, rgba(30, 144, 255, 0.6) 40%, rgba(0, 0, 0, 0) 80%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 60; /* Above everything */
+            filter: blur(1px);
+        }
+
+        /* Envelope CSS */
+        .envelope-wrapper {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .envelope-wrapper:hover {
+            transform: scale(1.05);
+        }
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #ff4d6d;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+        .envelope::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #ff758f;
+            transform-origin: top;
+            transition: transform 0.5s;
+            z-index: 20;
+        }
+        .letter {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 270px;
+            height: 220px;
+            background: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 5px;
+            transition: transform 0.5s, z-index 0.5s;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .open .envelope::before {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+        .open .letter {
+            transform: translateY(-140px);
+            z-index: 15;
+        }
+        
+        #no-btn {
+            transition: all 0.3s ease; 
+            z-index: 50; 
+        }
+    </style>
+</head>
+<body class="bg-pink-100 h-screen flex flex-col items-center justify-center relative">
+
+    <!-- 1. MAIN QUESTION SCREEN -->
+    <div id="question-screen" class="z-20 text-center transition-opacity duration-500">
+        <h1 class="text-5xl md:text-7xl text-red-600 font-handwriting mb-12 drop-shadow-sm">
+            Will You Be My Valentine? 
+        </h1>
+        
+        <div class="flex gap-8 justify-center items-center relative h-20">
+            <!-- YES Button with Heartbeat Animation -->
+            <button id="yes-btn" onclick="showLove(event)" class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg transform transition-all animate-heartbeat">
+                Yes! ❤️
+            </button>
+
+            <!-- NO Button -->
+            <button id="no-btn" onmouseover="moveButton()" onclick="moveButton()" class="bg-red-500 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg absolute right-0 md:relative md:right-auto transition-all duration-100 ease-out">
+                No
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. LOVE LETTER SCREEN -->
+    <div id="love-screen" class="hidden z-30 flex-col items-center justify-center absolute inset-0 bg-pink-100/90 backdrop-blur-sm">
+        
+        <h2 class="text-4xl text-red-500 font-handwriting mb-24 animate-bounce">
+            Yay! I knew it! 💖
+        </h2>
+
+        <!-- CSS Envelope -->
+        <div id="envelope-box" class="envelope-wrapper" onclick="toggleEnvelope()">
+            <div class="envelope"></div>
+            <div class="letter">
+                <p class="text-gray-800 font-handwriting text-xl mb-2">My Dearest,</p>
+                
+                <!-- Content Area for Typing Effect -->
+                <div id="letter-content" class="text-gray-600 text-sm flex-grow flex items-center justify-center px-2 font-medium leading-relaxed">
+                    <!-- Text will be typed here by JS -->
+                </div>
+                
+                <p class="text-red-500 text-lg mt-2">Your Fatin Ehsan</p>
+            </div>
+        </div>
+        
+        <p class="text-gray-500 mt-20 text-sm animate-pulse">(Tap the envelope)</p>
+    </div>
+
+    <!-- 3. ANGRY SCREEN -->
+    <div id="angry-screen" class="hidden z-40 flex-col items-center justify-center absolute inset-0 bg-black/80 backdrop-blur-sm text-white overflow-hidden">
+        <!-- New Cat Gun GIF -->
+        <img src="https://tenor.com/view/cat-gun-gif-8510554628372069925.gif" alt="Cat with Gun" class="rounded-lg shadow-2xl mb-8 w-72 md:w-96 relative z-10 border-4 border-red-500/50">
+        
+        <h2 id="angry-title" class="text-3xl md:text-5xl font-bold mb-4 text-center px-4 relative z-10 text-red-400 drop-shadow-lg">
+            Stop messing up with me! 😤
+        </h2>
+        <p class="text-gray-300 mb-8 relative z-10 font-medium">Why are you taking so long?</p>
+        
+        <button onclick="resetGame()" class="border-2 border-white px-8 py-3 rounded-full hover:bg-white hover:text-gray-900 transition-colors relative z-10 font-bold">
+            Okay, I'm sorry. I'll click Yes.
+        </button>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('no-btn');
+        const questionScreen = document.getElementById('question-screen');
+        const loveScreen = document.getElementById('love-screen');
+        const angryScreen = document.getElementById('angry-screen');
+        const envelopeBox = document.getElementById('envelope-box');
+        const letterContent = document.getElementById('letter-content');
+        let waitTimer;
+
+        // Message to type out
+        const romanticMessage = "You finally said yes!\nMy heart skipped a beat.\nI promise to make you smile every single day.\nHappy Valentine's Day! ❤️";
+
+        window.onload = function() {
+            startWaitTimer();
+        };
+
+        function startWaitTimer() {
+            clearTimeout(waitTimer);
+            waitTimer = setTimeout(() => {
+                showAngryScreen("Stop messing up with me! 😤");
+            }, 5000); 
+        }
+
+        function showAngryScreen(message) {
+            if (!loveScreen.classList.contains('hidden')) return;
+            document.getElementById('angry-title').innerText = message;
+            angryScreen.classList.remove('hidden');
+            angryScreen.classList.add('flex');
+            
+            // Trigger Massive Splash Effect when angry screen shows
+            createMassiveWaterSplash();
+        }
+
+        function moveButton() {
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - 50);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 50);
+
+            noBtn.style.position = 'fixed'; 
+            noBtn.style.left = `${Math.max(20, x)}px`;
+            noBtn.style.top = `${Math.max(20, y)}px`;
+        }
+
+        noBtn.addEventListener('click', function() {
+             moveButton();
+        });
+
+        // Trigger Love, Sparkles, and Typing
+        function showLove(e) {
+            clearTimeout(waitTimer);
+            createSparkles(e.clientX, e.clientY);
+
+            questionScreen.classList.add('hidden');
+            loveScreen.classList.remove('hidden');
+            loveScreen.classList.add('flex');
+            createHearts();
+            
+            setTimeout(() => {
+                toggleEnvelope();
+                setTimeout(typeWriter, 500);
+            }, 800);
+        }
+
+        let charIndex = 0;
+        function typeWriter() {
+            if (charIndex < romanticMessage.length) {
+                const char = romanticMessage.charAt(charIndex);
+                letterContent.innerHTML += char === '\n' ? '<br>' : char;
+                charIndex++;
+                setTimeout(typeWriter, 50);
+            }
+        }
+
+        function toggleEnvelope() {
+            envelopeBox.classList.toggle('open');
+        }
+
+        function resetGame() {
+            angryScreen.classList.add('hidden');
+            angryScreen.classList.remove('flex');
+            questionScreen.classList.remove('hidden');
+            
+            noBtn.style.position = 'relative';
+            noBtn.style.left = 'auto';
+            noBtn.style.top = 'auto';
+            
+            letterContent.innerHTML = "";
+            charIndex = 0;
+
+            startWaitTimer();
+        }
+
+        function createHearts() {
+            const container = document.body;
+            for (let i = 0; i < 30; i++) {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('heart');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 2 + 3 + 's'; 
+                heart.style.fontSize = Math.random() * 20 + 20 + 'px'; 
+                container.appendChild(heart);
+                
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.innerHTML = '❤️';
+                heart.classList.add('heart');
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 3 + 3 + 's';
+                container.appendChild(heart);
+                setTimeout(() => heart.remove(), 6000);
+            }, 300);
+        }
+
+        function createSparkles(x, y) {
+            for (let i = 0; i < 20; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                sparkle.style.left = `${x}px`;
+                sparkle.style.top = `${y}px`;
+                
+                const angle = Math.random() * 360;
+                const distance = Math.random() * 100 + 50;
+                sparkle.style.transform = `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0)`;
+                
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        // IMPROVED: Massive Water Splash Function
+        function createMassiveWaterSplash() {
+            // 1. Create multiple big waves from center
+            for(let k=0; k<5; k++) {
+                setTimeout(() => {
+                    const wave = document.createElement('div');
+                    wave.classList.add('splash-drop');
+                    wave.style.width = '400px';
+                    wave.style.height = '400px';
+                    wave.style.left = '50%';
+                    wave.style.top = '50%';
+                    wave.style.transform = 'translate(-50%, -50%)'; 
+                    wave.style.animation = `splash-expand 1.2s ease-out forwards`;
+                    angryScreen.appendChild(wave);
+                    setTimeout(() => wave.remove(), 1500);
+                }, k * 200); // Staggered waves
+            }
+
+            // 2. Create heavy rain of droplets all over screen
+            for(let i=0; i<100; i++) { // Increased drop count
+                setTimeout(() => {
+                    const drop = document.createElement('div');
+                    drop.classList.add('splash-drop');
+                    
+                    // Random sizes for realism
+                    const size = Math.random() * 80 + 10 + 'px';
+                    drop.style.width = size;
+                    drop.style.height = size;
+                    
+                    // Random positions covering full screen
+                    const x = Math.random() * window.innerWidth;
+                    const y = Math.random() * window.innerHeight;
+                    
+                    drop.style.left = `${x}px`;
+                    drop.style.top = `${y}px`;
+                    
+                    // Random animation speed
+                    drop.style.animation = `splash-expand ${Math.random() * 0.8 + 0.4}s ease-out forwards`;
+                    angryScreen.appendChild(drop);
+                    
+                    setTimeout(() => drop.remove(), 1500);
+                }, i * 10); // Rapid fire drops
+            }
+        }
+    </script>
+</body>
+</html>
